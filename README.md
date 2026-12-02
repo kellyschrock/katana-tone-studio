@@ -58,9 +58,10 @@ before connecting.
 - **.deb** (Debian, Ubuntu, Mint): `sudo apt install ./Katana-Editor-<version>-amd64.deb`. It installs to
   `/opt/Katana Editor` with a menu entry, and sets up Chromium's sandbox helper itself. Remove it with
   `sudo apt remove katana-editor`.
-- **AppImage** (any distribution): `chmod +x Katana-Editor-*.AppImage` and run it. On distributions that restrict
-  unprivileged user namespaces (Ubuntu 23.10+), an AppImage can't start Chromium's sandbox; run it with
-  `--no-sandbox`, or use the .deb instead.
+- **AppImage** (any distribution): `chmod +x Katana-Editor-*.AppImage` and run it. It needs FUSE 2
+  (`sudo apt install libfuse2t64` on Ubuntu 24.04+, `libfuse2` on older releases); without it, run it with
+  `APPIMAGE_EXTRACT_AND_RUN=1`. If it stops with a "SUID sandbox helper" error (distributions that restrict
+  unprivileged user namespaces), run it with `--no-sandbox` or use the .deb instead.
 
 Either way your user needs to be in the `audio` group for MIDI access.
 
