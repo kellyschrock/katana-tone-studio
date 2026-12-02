@@ -28,6 +28,7 @@ on Linux, Windows and macOS.
 | `npm run dev` | Web app with hot reload; open it in Chrome and allow MIDI access |
 | `npm run electron:dev` | Electron app with hot reload |
 | `npm run electron` | Build, then run the Electron app from `dist/` |
+| `npm run dist:linux` | On Linux: build `release/Katana-Editor-<version>-x86_64.AppImage` and `…-amd64.deb` (needs Linux; Windows can't make the AppImage's symlinks) |
 | `npm run dist:win` | Build the Windows installer, `release/Katana-Editor-Setup-<version>.exe` (unsigned) |
 | `npm test` | Offline tests: protocol, parameter table, device logic and UI state against a simulated amp |
 | `npx tsx scripts/probe.ts` | List MIDI ports and ask the amp who it is (read-only) |
@@ -51,6 +52,17 @@ one-time `chown`/`chmod` that keeps the sandbox on. MIDI access needs your user 
 
 Only one program can use the amp's MIDI port at a time on Windows, so close BOSS Tone Studio and any running scripts
 before connecting.
+
+## Installing on Linux
+
+- **.deb** (Debian, Ubuntu, Mint): `sudo apt install ./Katana-Editor-<version>-amd64.deb`. It installs to
+  `/opt/Katana Editor` with a menu entry, and sets up Chromium's sandbox helper itself. Remove it with
+  `sudo apt remove katana-editor`.
+- **AppImage** (any distribution): `chmod +x Katana-Editor-*.AppImage` and run it. On distributions that restrict
+  unprivileged user namespaces (Ubuntu 23.10+), an AppImage can't start Chromium's sandbox; run it with
+  `--no-sandbox`, or use the .deb instead.
+
+Either way your user needs to be in the `audio` group for MIDI access.
 
 ## Backups
 

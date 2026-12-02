@@ -14,7 +14,8 @@
     "build:electron": "tsc -p electron",
     "electron": "npm run build && npm run build:electron && tsx scripts/electron-run.ts",
     "electron:dev": "tsx scripts/electron-dev.ts",
-    "dist:win": "npm run build && npm run build:electron && electron-builder --win nsis"
+    "dist:win": "npm run build && npm run build:electron && electron-builder --win nsis",
+    "dist:linux": "npm run build && npm run build:electron && electron-builder --linux AppImage deb"
   },
   "devDependencies": {
     "@julusian/midi": "^3.9.0",
@@ -52,6 +53,38 @@
       "createStartMenuShortcut": true,
       "shortcutName": "Katana Editor",
       "artifactName": "Katana-Editor-Setup-${version}.exe"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "icon": "build/icon.png",
+      "category": "Audio",
+      "synopsis": "Editor for the BOSS Katana Gen 3 amplifiers",
+      "executableName": "katana-editor",
+      "artifactName": "Katana-Editor-${version}-${arch}.${ext}",
+      "syncDesktopName": true
+    },
+    "deb": {
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0",
+        "libasound2 | libasound2t64"
+      ]
     }
-  }
+  },
+  "author": {
+    "name": "Katana Editor contributors",
+    "email": "kellyschrock@users.noreply.github.com"
+  },
+  "homepage": "https://github.com/kellyschrock/katana-tone-studio",
+  "desktopName": "katana-editor.desktop"
 }
