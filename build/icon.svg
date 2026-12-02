@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Katana Editor icon: our own artwork (cream knob, amber arc, black panel). -->
+  <defs>
+    <radialGradient id="cap" cx="38%" cy="32%" r="75%">
+      <stop offset="0%" stop-color="#fffaf0"/>
+      <stop offset="55%" stop-color="#efe6cf"/>
+      <stop offset="100%" stop-color="#b9ab86"/>
+    </radialGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#26262a"/>
+      <stop offset="100%" stop-color="#0d0d0e"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="96" fill="url(#panel)" stroke="#3a3a40" stroke-width="6"/>
+  <!-- value arc: track, then the amber part up to about 2 o'clock -->
+  <path d="M 129.3 382.7 A 179 179 0 1 1 382.7 382.7" fill="none" stroke="#3b3b41" stroke-width="26" stroke-linecap="round"/>
+  <path d="M 129.3 382.7 A 179 179 0 1 1 410.6 166.5" fill="none" stroke="#ffb53d" stroke-width="26" stroke-linecap="round"/>
+  <!-- knob: dark skirt, knurled cream cap, pointer -->
+  <circle cx="256" cy="256" r="128" fill="#2b2b2e"/>
+  <circle cx="256" cy="256" r="104" fill="url(#cap)" stroke="#8c8064" stroke-width="4"/>
+  <circle cx="256" cy="256" r="104" fill="none" stroke="#a89a76" stroke-width="10" stroke-dasharray="4 9" opacity="0.7"/>
+  <line x1="256" y1="256" x2="335" y2="190" stroke="#1a1a1c" stroke-width="16" stroke-linecap="round" transform="rotate(0 256 256)"/>
+</svg>

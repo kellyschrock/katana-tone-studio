@@ -28,6 +28,7 @@ on Linux, Windows and macOS.
 | `npm run dev` | Web app with hot reload; open it in Chrome and allow MIDI access |
 | `npm run electron:dev` | Electron app with hot reload |
 | `npm run electron` | Build, then run the Electron app from `dist/` |
+| `npm run dist:win` | Build the Windows installer, `release/Katana-Editor-Setup-<version>.exe` (unsigned) |
 | `npm test` | Offline tests: protocol, parameter table, device logic and UI state against a simulated amp |
 | `npx tsx scripts/probe.ts` | List MIDI ports and ask the amp who it is (read-only) |
 | `npm run hw [-- <prefix>]` | Read-only check against a connected amp; optionally print values under a prefix |
@@ -38,6 +39,8 @@ on Linux, Windows and macOS.
 | `npx tsx scripts/slot-write-test.ts <file> [N]` | Zero-risk check of WRITE: writes a patch back onto itself and verifies it |
 | `npx tsx scripts/write-test.ts` | Write one value of each encoding to the amp, read it back, then restore the original |
 | `python -I scripts/gen-params.py <address_map.js> > src/lib/params-data.ts` | Regenerate the parameter table |
+
+The app icon is our own: `build/icon.svg`, rendered to `build/icon.png` with `npx electron scripts/make-icon.mjs`.
 
 Electron test switches: `KATANA_SELFTEST=1` (headless: click Connect, print the result, exit) and
 `KATANA_SHOT_DIR=<dir>` (save a screenshot of every page). Both use a throwaway profile.

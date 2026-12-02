@@ -13,16 +13,45 @@
     "hw": "tsx scripts/hw-check.ts",
     "build:electron": "tsc -p electron",
     "electron": "npm run build && npm run build:electron && tsx scripts/electron-run.ts",
-    "electron:dev": "tsx scripts/electron-dev.ts"
+    "electron:dev": "tsx scripts/electron-dev.ts",
+    "dist:win": "npm run build && npm run build:electron && electron-builder --win nsis"
   },
   "devDependencies": {
     "@julusian/midi": "^3.9.0",
     "@types/node": "^26.6.11",
     "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
   },
-  "main": "dist-electron/main.js"
+  "main": "dist-electron/main.js",
+  "productName": "Katana Editor",
+  "build": {
+    "appId": "org.katana-editor.app",
+    "productName": "Katana Editor",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**",
+      "dist-electron/**",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Katana Editor",
+      "artifactName": "Katana-Editor-Setup-${version}.exe"
+    }
+  }
 }
