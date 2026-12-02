@@ -19,7 +19,7 @@ import { findLeaves, PARAMS, type Value } from '../lib/params';
 export type Status =
   | { state: 'offline' }
   | { state: 'connecting' }
-  | { state: 'connected'; model: string; firmware: string }
+  | { state: 'connected'; model: string }
   | { state: 'error'; message: string };
 
 type Listener = (value: Value) => void;
@@ -494,8 +494,7 @@ export class AmpStore {
       }
       this.amp = amp;
       await this.detectCurrentSlot(amp);
-      const rev = amp.identity?.revision ?? [];
-      this.setStatus({ state: 'connected', model: amp.model, firmware: rev.map((b) => b.toString(16).padStart(2, '0')).join(' ') });
+      this.setStatus({ state: 'connected', model: amp.model });
     } catch (e) {
       this.unsubscribeAmp?.();
       this.unsubscribeAmp = null;

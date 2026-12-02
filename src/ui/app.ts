@@ -625,7 +625,7 @@ export function mountApp(root: HTMLElement, store: AmpStore): void {
   store.onStatus((s) => {
     status.className = `status ${s.state}`;
     statusText.textContent =
-      s.state === 'connected' ? `${s.model} · firmware ${s.firmware}`
+      s.state === 'connected' ? `${s.model} · connected`
       : s.state === 'connecting' ? 'Connecting…'
       : s.state === 'error' ? s.message
       : 'Offline · editing defaults';
