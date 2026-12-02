@@ -1,0 +1,355 @@
+/**
+ * Electron shell. The renderer is the same web app as the browser build and
+ * talks to the amp through Chromium's Web MIDI; this process only opens the
+ * window and grants MIDI + SysEx permission to the app's own page.
+ *
+ * Env:
+ *   VITE_DEV_SERVER_URL  load from the Vite dev server instead of dist/
+ *   KATANA_SELFTEST=1   headless: click Connect, print the result, exit
+ *   KATANA_SHOT_DIR=dir headless: save a PNG of each tab into dir, exit
+ *                        (after connecting, if KATANA_SELFTEST is also set)
+ */
+
+import { app, BrowserWindow, session } from 'electron';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const devUrl = process.env.VITE_DEV_SERVER_URL;
+const selftest = process.env.KATANA_SELFTEST === '1';
+const shotDir = process.env.KATANA_SHOT_DIR;
+const headless = selftest || !!shotDir;
+// Headless test runs get a throwaway profile so they never touch the real
+// app's library, snapshots or settings.
+if (headless) app.setPath('userData', path.join(os.tmpdir(), `katana-editor-test-${process.pid}`));
+const MIDI_PERMISSIONS = new Set(['midi', 'midiSysex']);
+
+/** True if `url` belongs to this app (the dev server or the bundled files). */
+function isAppUrl(url: string | undefined): boolean {
+  if (!url) return false;
+  try {
+    return devUrl ? new URL(url).origin === new URL(devUrl).origin : new URL(url).protocol === 'file:';
+  } catch {
+    return false;
+  }
+}
+
+function setUpPermissions() {
+  const ses = session.defaultSession;
+  ses.setPermissionRequestHandler((_wc, permission, callback, details) => {
+    callback(MIDI_PERMISSIONS.has(permission) && isAppUrl(details.requestingUrl));
+  });
+  ses.setPermissionCheckHandler((_wc, permission, requestingOrigin) => {
+    return MIDI_PERMISSIONS.has(permission) && isAppUrl(requestingOrigin);
+  });
+}
+
+async function createWindow() {
+  const win = new BrowserWindow({
+    width: 1500,
+    height: 900,
+    show: !headless,
+    title: 'Katana Editor',
+    webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: !headless },
+  });
+
+  // Keep the window on the app; never open other pages inside it.
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.on('will-navigate', (e, url) => {
+    if (!isAppUrl(url)) e.preventDefault();
+  });
+
+  if (headless) win.webContents.on('console-message', (e) => console.log(`[page] ${e.message}`));
+  if (devUrl) await win.loadURL(devUrl);
+  else await win.loadFile(path.join(here, '..', 'dist', 'index.html'));
+
+  if (headless) {
+    let ok = true;
+    try {
+      if (selftest) ok = await runSelftest(win);
+    if (ok && process.env.KATANA_UI_LIBRARY_TEST === '1') ok = await runLibraryFlow(win);
+    if (ok && process.env.KATANA_UI_COMPARE === '1') ok = await runCompareCheck(win);
+    if (ok && process.env.KATANA_UI_AB_TEST === '1') ok = await runAbFlow(win);
+      if (shotDir) await saveScreenshots(win, shotDir);
+    } catch (e) {
+      console.error(`headless run failed: ${(e as Error).message}`);
+      ok = false;
+    }
+    app.exit(ok ? 0 : 1);
+  }
+}
+
+/** Click Connect and report the status the page shows. */
+async function runSelftest(win: BrowserWindow): Promise<boolean> {
+  const result: { ok: boolean; text: string } = await win.webContents.executeJavaScript(`
+    new Promise((resolve) => {
+      const status = document.querySelector('.status');
+      const button = document.querySelector('.btn.primary');
+      if (!status || !button) throw new Error('connect button or status not found');
+      button.click();
+      const t0 = Date.now();
+      const poll = setInterval(() => {
+        const state = ['connected', 'error'].find((s) => status.classList.contains(s));
+        if (state || Date.now() - t0 > 20000) {
+          clearInterval(poll);
+          resolve({ ok: state === 'connected', text: (state ? '' : 'timed out: ') + status.textContent });
+        }
+      }, 100);
+    })
+  `);
+  console.log(`selftest ${result.ok ? 'PASSED' : 'FAILED'}: ${result.text}`);
+  return result.ok;
+}
+
+/**
+ * Library flow through the real UI (needs a connected amp): save the current
+ * sound, nudge Bass one step, load the saved patch back (it must ask first),
+ * and check Bass is restored. Then click the loaded slot: it must not ask.
+ */
+async function runLibraryFlow(win: BrowserWindow): Promise<boolean> {
+  const result: { ok: boolean; log: string[] } = await win.webContents.executeJavaScript(`
+    (async () => {
+      const log = [];
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const until = async (fn, ms = 20000) => { const t0 = Date.now(); while (!fn()) { if (Date.now() - t0 > ms) return false; await wait(100); } return true; };
+      const edited = () => !document.querySelector('.edited-badge').hidden;
+      const bass = () => [...document.querySelectorAll('.amp .knob-dial')].find((d) => d.getAttribute('aria-label') === 'Bass');
+      const dialogTitle = () => document.querySelector('dialog[open] .modal-title')?.textContent ?? null;
+      await until(() => document.querySelector('.snap-note')?.textContent); // automatic snapshot done
+      const active = document.querySelector('.slot-row.active .slot-label')?.textContent ?? 'none';
+      log.push('1. after connect: active slot ' + active + ', EDITED ' + (edited() ? 'shown' : 'hidden'));
+      const activeRow0 = document.querySelector('.slot-row.active');
+      let askedClean = 'no active slot';
+      if (activeRow0) {
+        activeRow0.click();
+        askedClean = (await until(() => dialogTitle(), 1500)) ? 'asked "' + dialogTitle() + '"' : 'did not ask (nothing unsaved)';
+        document.querySelector('dialog[open] .btn')?.click();
+      }
+      log.push('1b. clicked the selected patch with nothing unsaved: ' + askedClean);
+
+      document.querySelector('.library-tools .btn').click();
+      await until(() => document.querySelector('dialog[open] .name-input'));
+      const name = document.querySelector('dialog[open] .name-input').value;
+      document.querySelector('dialog[open] .btn.primary').click();
+      await until(() => document.querySelector('.library-row'));
+      log.push('2. saved "' + name + '" to the library; EDITED ' + (edited() ? 'shown' : 'hidden'));
+
+      const before = Number(bass().getAttribute('aria-valuenow'));
+      bass().focus();
+      bass().dispatchEvent(new KeyboardEvent('keydown', { key: before < 100 ? 'ArrowUp' : 'ArrowDown', bubbles: true }));
+      await wait(600);
+      const nudged = Number(bass().getAttribute('aria-valuenow'));
+      log.push('3. nudged Bass ' + before + ' -> ' + nudged + '; EDITED ' + (edited() ? 'shown' : 'hidden'));
+
+      document.querySelector('.library-load').click();
+      const asked = await until(() => dialogTitle(), 3000);
+      log.push('4. clicked the library patch: ' + (asked ? 'asked "' + dialogTitle() + '"' : 'did NOT ask'));
+      if (asked) document.querySelector('dialog[open] .btn.primary').click();
+      await until(() => Number(bass().getAttribute('aria-valuenow')) === before && !edited(), 15000);
+      const after = Number(bass().getAttribute('aria-valuenow'));
+      log.push('5. after loading: Bass ' + after + ', EDITED ' + (edited() ? 'shown' : 'hidden'));
+
+      const activeRow = document.querySelector('.slot-row.active');
+      let askedSlot = 'no active slot to click';
+      if (activeRow) {
+        activeRow.click();
+        askedSlot = (await until(() => dialogTitle(), 1500)) ? 'asked "' + dialogTitle() + '"' : 'did not ask';
+        document.querySelector('dialog[open] .btn')?.click(); // cancel if it did
+      }
+      log.push('6. clicked the patch row: ' + askedSlot);
+      const ok = asked && after === before && nudged !== before && !edited() && !askedClean.startsWith('asked');
+      return { ok, log };
+    })()
+  `);
+  result.log.forEach((l) => console.log(l));
+  console.log(`library flow ${result.ok ? 'PASSED' : 'FAILED'}`);
+  return result.ok;
+}
+
+/**
+ * A/B through the real UI (needs a connected amp): nudge Bass one step, A/B to
+ * the saved version, check, switch back, check, then undo the nudge.
+ */
+async function runAbFlow(win: BrowserWindow): Promise<boolean> {
+  const r: { ok: boolean; log: string[] } = await win.webContents.executeJavaScript(`
+    (async () => {
+      const log = [];
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const until = async (fn, ms = 20000) => { const t0 = Date.now(); while (!fn()) { if (Date.now() - t0 > ms) return false; await wait(100); } return true; };
+      const bass = () => [...document.querySelectorAll('.amp .knob-dial')].find((d) => d.getAttribute('aria-label') === 'Bass');
+      const bassValue = () => Number(bass().getAttribute('aria-valuenow'));
+      const ab = () => document.querySelector('.ab-btn');
+      await until(() => document.querySelector('.snap-note')?.textContent);
+      log.push('1. after connect: active slot ' + (document.querySelector('.slot-row.active .slot-label')?.textContent ?? 'none'));
+      const original = bassValue();
+      const key = original < 100 ? 'ArrowUp' : 'ArrowDown';
+      const undo = original < 100 ? 'ArrowDown' : 'ArrowUp';
+      bass().focus();
+      bass().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      await wait(700);
+      const edited = bassValue();
+      log.push('2. nudged Bass ' + original + ' -> ' + edited);
+      ab().click();
+      await until(() => ab().textContent === 'A · SAVED');
+      const savedBass = bassValue();
+      log.push('3. A/B on saved: Bass ' + savedBass + ', banner ' + (document.querySelector('.ab-banner') ? 'present' : 'none') + ', sidebar locked ' + document.querySelector('.sidebar').inert);
+      // Nudge the other way while on the saved version: the result must be saved - 1,
+      // applied to the edits (so different from both the edits and the saved value).
+      bass().focus();
+      bass().dispatchEvent(new KeyboardEvent('keydown', { key: undo, bubbles: true }));
+      await until(() => ab().textContent === 'A/B' && bassValue() !== savedBass);
+      await wait(700);
+      const touched = bassValue();
+      log.push('4. nudged Bass the other way while on saved: button "' + ab().textContent + '", Bass ' + touched + ' (expected ' + (savedBass - (edited - original)) + ')');
+      bass().focus();
+      bass().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      await wait(900);
+      log.push('5. one step back: Bass ' + bassValue() + ' (original ' + original + ')');
+      const ok = savedBass === original && edited !== original && touched === savedBass - (edited - original) && ab().textContent === 'A/B' && bassValue() === original && !document.querySelector('.ab-banner');
+      return { ok, log };
+    })()
+  `);
+  r.log.forEach((l) => console.log(l));
+  console.log(`A/B flow ${r.ok ? 'PASSED' : 'FAILED'}`);
+  return r.ok;
+}
+
+/** Read-only: open Compare and report what it lists. Changes nothing. */
+async function runCompareCheck(win: BrowserWindow): Promise<boolean> {
+  const out: string[] = await win.webContents.executeJavaScript(`
+    (async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const t0 = Date.now();
+      while (!document.querySelector('.snap-note')?.textContent && Date.now() - t0 < 20000) await wait(100);
+      const lines = ['sidebar active slot: ' + (document.querySelector('.slot-row.active .slot-label')?.textContent ?? 'none') +
+        ', EDITED ' + (document.querySelector('.edited-badge').hidden ? 'hidden' : 'shown')];
+      document.querySelector('.compare-btn').click();
+      const t1 = Date.now();
+      while (/Reading|Finding|^$/.test(document.querySelector('dialog[open] .modal-text')?.textContent ?? '') && Date.now() - t1 < 10000) await wait(100);
+      const sel = document.querySelector('dialog[open] .compare-target');
+      lines.push('compare with: ' + sel.options[sel.selectedIndex]?.text + ' (' + sel.options.length + ' choices)');
+      lines.push(document.querySelector('dialog[open] .modal-text').textContent);
+      for (const el of document.querySelectorAll('dialog[open] .compare-section, dialog[open] .compare-row')) {
+        lines.push(el.classList.contains('compare-section') ? '  [' + el.textContent + ']' :
+          '    ' + [...el.querySelectorAll('span')].map((s) => s.textContent).join(' '));
+      }
+      return lines;
+    })()
+  `);
+  out.forEach((l) => console.log(l));
+  return true;
+}
+
+/** A hidden window may hand back an old frame; force a repaint and give it a moment first. */
+async function freshCapture(win: BrowserWindow) {
+  win.webContents.invalidate();
+  await new Promise((r) => setTimeout(r, 400));
+  return win.webContents.capturePage();
+}
+
+/** Save one PNG per tab. */
+async function saveScreenshots(win: BrowserWindow, dir: string) {
+  mkdirSync(dir, { recursive: true });
+  await new Promise((r) => setTimeout(r, 500)); // let the hidden window repaint after connecting
+  const count: number = await win.webContents.executeJavaScript(`document.querySelectorAll('[role="tab"], .menu-btn').length`);
+  for (let i = 0; i < count; i++) {
+    const name: string = await win.webContents.executeJavaScript(`
+      new Promise((resolve) => {
+        const t = document.querySelectorAll('[role="tab"], .menu-btn')[${i}];
+        t.click();
+        const label = document.querySelectorAll('[role="tab"], .menu-btn')[${i}].textContent;
+        setTimeout(() => {
+          // Report horizontal overflow as text (a hidden window's capture can be stale).
+          const vw = document.documentElement.clientWidth;
+          const wide = [...document.querySelectorAll('.page *, .amp *')]
+            .filter((e) => e.getBoundingClientRect().right > vw + 1)
+            .filter((e) => !e.parentElement || e.parentElement.getBoundingClientRect().right <= vw + 1)
+            .slice(0, 3)
+            .map((e) => e.tagName.toLowerCase() + '.' + [...e.classList].join('.') + ' right=' + Math.round(e.getBoundingClientRect().right));
+          if (wide.length) console.log(label + ': wider than the window (' + vw + 'px): ' + wide.join(', '));
+          resolve(label);
+        }, 250);
+      })
+    `);
+    const file = path.join(dir, `${i + 1}-${name.split(' ')[0].toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`);
+    writeFileSync(file, (await freshCapture(win)).toPNG());
+    console.log(`saved ${file}`);
+  }
+  // Fill a test library through the UI (throwaway profile), then capture the library.
+  if (process.env.KATANA_SHOT_LIBRARY === '1') {
+    await win.webContents.executeJavaScript(`
+      (async () => {
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        for (const name of ['Clean sparkle', 'Crunch rhythm', 'Lead solo']) {
+          const save = document.querySelector('.library-tools .btn');
+          save.click();
+          await wait(300);
+          const input = document.querySelector('dialog[open] .name-input');
+          input.value = name;
+          input.dispatchEvent(new Event('input'));
+          document.querySelector('dialog[open] .btn.primary').click();
+          await wait(300);
+        }
+      })()
+    `);
+    const file = path.join(dir, `${count + 1}-library.png`);
+    writeFileSync(file, (await freshCapture(win)).toPNG());
+    console.log(`saved ${file}`);
+  }
+  // The WRITE dialog, opened but never submitted.
+  const opened: boolean = await win.webContents.executeJavaScript(`
+    new Promise((resolve) => {
+      const b = document.querySelector('.write-btn');
+      if (!b || b.disabled) return resolve(false);
+      b.click();
+      setTimeout(() => resolve(true), 250);
+    })
+  `);
+  if (opened) {
+    const file = path.join(dir, `${count + 1}-write-dialog.png`);
+    writeFileSync(file, (await freshCapture(win)).toPNG());
+    console.log(`saved ${file}`);
+  }
+  // The Restore dialog: it compares a snapshot with the amp (read-only). Nothing is ticked or restored.
+  const restoreOpened: boolean = await win.webContents.executeJavaScript(`
+    new Promise((resolve) => {
+      document.querySelector('dialog[open] .btn')?.click(); // close the WRITE dialog (Cancel)
+      const b = [...document.querySelectorAll('.appbar .btn')].find((x) => x.textContent === 'Restore');
+      if (!b || b.disabled) return resolve(false);
+      setTimeout(() => {
+        b.click();
+        const t0 = Date.now();
+        const poll = setInterval(() => {
+          if (document.querySelector('.restore-part') || Date.now() - t0 > 60000) {
+            // Hidden windows can capture a stale frame, so also report the dialog's content as text.
+            const rows = [...document.querySelectorAll('.restore-part')].map(
+              (r) => r.textContent.replace(/\\s+/g, ' ').trim() + (r.querySelector('input').disabled ? ' [greyed out]' : ' [tickable]'),
+            );
+            console.log('restore dialog after ' + (Date.now() - t0) + ' ms: ' + rows.join(' | '));
+            clearInterval(poll);
+            setTimeout(() => resolve(true), 200);
+          }
+        }, 200);
+      }, 6000); // let the automatic snapshot finish first
+    })
+  `);
+  if (restoreOpened) {
+    const file = path.join(dir, `${count + 2}-restore-dialog.png`);
+    writeFileSync(file, (await freshCapture(win)).toPNG());
+    console.log(`saved ${file}`);
+  }
+}
+
+app.whenReady().then(async () => {
+  setUpPermissions();
+  await createWindow();
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) void createWindow();
+  });
+});
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') app.quit();
+});

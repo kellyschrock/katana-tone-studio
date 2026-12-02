@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+node_modules/
+dist/
+dist-electron/
+# Screenshots of the original BOSS editor, for layout reference only. Never commit.
+reference/
+screenshots/
+# Backups of the amp's settings (personal data). Never commit.
+backups/
