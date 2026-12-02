@@ -78,15 +78,21 @@ TypeScript, Vite, Vitest, Electron 45, Web MIDI. Node scripts use `@julusian/mid
 
 ## Status
 
-Done offline (tests against FakeAmp, and Electron screenshots of every page): protocol, parameter table, device,
-backup/restore, `.tsl` library, the full UI.
+Verified on the real amp (Katana Artist Gen 3, Windows, 2026-12-02):
+- Port `KATANA3`; identity `7E 10 06 02 41 07 05 00 00 09 00 00 00` (device 0x10, model code 09 = Artist).
+  The amp reports no firmware version we know of.
+- Handshake (communication level 1), reading every block including `slot9`, which is named "PREVIEW" (the
+  official editor's scratch area; never write it).
+- Front-panel reports: knobs, effect switches and colours, system settings. Some knobs move several parameters
+  (the solo delay knob sets `solo_delay.sw`, its level and the `knob_*` mirrors). A channel change reports only
+  `setup.common.patch_number`; the store then reads the new patch.
+- Backup and restore `--dry-run`; WRITE with its export acknowledgement (`slot-write-test.ts` on B: CH4, exact
+  copy); the headless Electron connect self-test.
 
-Not yet verified on the real amp (it hasn't been connected yet): everything. Start with read-only checks:
-- `scripts/probe.ts`: the identity reply (family bytes `07 05`, model code `09`), and the port name (`KATANA` match).
-- `npm run hw`: communication level 1, reading SETUP/SYSTEM/patch/slots; whether `slot9` answers.
-- `scripts/listen.ts`: front-panel reports, including the patch number when changing channels, and what the
-  `knob_readonly` blocks do.
-Then, with a backup: `write-test.ts`, `slot-write-test.ts` (WRITE + EXPORT acknowledgements), and the UI flows.
+Not yet verified:
+- The UI flows on the amp: WRITE dialog, selecting patches from the sidebar, A/B, Compare, library load/write,
+  `.tsl` import of files saved by BOSS Tone Studio.
+- Linux: port name and `audio` group access, and the Electron sandbox launcher.
 
 Open guesses: send/return position/mode labels, `temp` input-mode labels, which delay settings apply to which delay
 type, and some display formats (e.g. POWER AMP IN frequency).
