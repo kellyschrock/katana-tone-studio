@@ -159,11 +159,11 @@ function frontPanel(store: AmpStore, go: (p: Page) => void): HTMLElement {
     section('AMP', row(ampType, knobs(panelKnob('patch.amp.gain', 'Gain'), panelKnob('patch.amp.volume', 'Volume')))),
     section(
       'EQUALIZER',
-      knobs(panelKnob('patch.amp.bass', 'Bass'), panelKnob('patch.amp.middle', 'Middle'), panelKnob('patch.amp.treble', 'Treble'), panelKnob('patch.amp.presence', 'Presence')),
+      knobs(panelKnob('patch.amp.bass', 'Bass'), panelKnob('patch.amp.middle', 'Middle'), panelKnob('patch.amp.treble', 'Treble')),
     ),
     section(
       'POWER AMP',
-      knobs(panelKnob('patch.amp.resonance', 'Resonance')),
+      knobs(panelKnob('patch.amp.presence', 'Presence'), panelKnob('patch.amp.resonance', 'Resonance')),
       stack(
         labelled(ledButton(store, 'patch.amp.poweramp_variation', { label: 'Bloom', color: 'amber' }), 'Bloom'),
         select(store, 'patch.other.cabinet_resonance', { label: 'Cab resonance' }),

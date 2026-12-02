@@ -105,7 +105,7 @@ h1, h2, h3 { margin: 0; font-weight: 700; }
 .amp-section { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 2px 14px; }
 .amp-section + .amp-section { border-left: 1px solid #2c2c30; }
 .amp-section-title { font-weight: 800; font-size: 13px; letter-spacing: 0.1em; color: var(--text); margin-bottom: 2px; }
-.amp-section .knobs { display: flex; gap: 4px; align-items: flex-end; }
+.amp-section .knobs { display: flex; gap: 14px; align-items: flex-end; }
 .custom-tune-label {
   align-self: flex-start; font-size: 10px; letter-spacing: 0.14em; color: var(--muted);
   border-top: 1px solid #444; padding-top: 2px; margin-left: 8px; width: 150px; text-align: center;
