@@ -96,3 +96,6 @@ Not yet verified:
 
 Open guesses: send/return position/mode labels, `temp` input-mode labels, which delay settings apply to which delay
 type, and some display formats (e.g. POWER AMP IN frequency).
+
+Planned: tone recipes and an optional "describe the tone" AI box, shared in design with the Nextone editor
+(`../nextone-editor`). See `TODO.md`.
