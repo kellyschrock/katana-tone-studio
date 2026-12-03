@@ -1,23 +1,56 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <!-- Katana Editor icon: our own artwork (cream knob, amber arc, black panel). -->
+  <!-- Katana Editor icon: our own artwork. A katana cuts across an amber dial;
+       its guard (tsuba) is a cream knob. -->
   <defs>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#26262a"/>
+      <stop offset="100%" stop-color="#0d0d0e"/>
+    </linearGradient>
     <radialGradient id="cap" cx="38%" cy="32%" r="75%">
       <stop offset="0%" stop-color="#fffaf0"/>
       <stop offset="55%" stop-color="#efe6cf"/>
       <stop offset="100%" stop-color="#b9ab86"/>
     </radialGradient>
-    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#26262a"/>
-      <stop offset="100%" stop-color="#0d0d0e"/>
+    <linearGradient id="steel" x1="0" y1="-50" x2="0" y2="15" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5d6068"/>
+      <stop offset="45%" stop-color="#c9ccd2"/>
+      <stop offset="80%" stop-color="#f4f5f7"/>
+      <stop offset="100%" stop-color="#ffffff"/>
     </linearGradient>
+    <filter id="glow" x="-20%" y="-50%" width="140%" height="200%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+    <pattern id="wrap" width="26" height="40" patternUnits="userSpaceOnUse" x="0" y="-20">
+      <rect width="26" height="40" fill="#141416"/>
+      <path d="M 0 20 L 13 4 L 26 20 L 13 36 Z" fill="#e9dfc4"/>
+      <path d="M 13 9 L 21 20 L 13 31 L 5 20 Z" fill="#141416"/>
+    </pattern>
   </defs>
+
   <rect x="16" y="16" width="480" height="480" rx="96" fill="url(#panel)" stroke="#3a3a40" stroke-width="6"/>
-  <!-- value arc: track, then the amber part up to about 2 o'clock -->
-  <path d="M 129.3 382.7 A 179 179 0 1 1 382.7 382.7" fill="none" stroke="#3b3b41" stroke-width="26" stroke-linecap="round"/>
-  <path d="M 129.3 382.7 A 179 179 0 1 1 410.6 166.5" fill="none" stroke="#ffb53d" stroke-width="26" stroke-linecap="round"/>
-  <!-- knob: dark skirt, knurled cream cap, pointer -->
-  <circle cx="256" cy="256" r="128" fill="#2b2b2e"/>
-  <circle cx="256" cy="256" r="104" fill="url(#cap)" stroke="#8c8064" stroke-width="4"/>
-  <circle cx="256" cy="256" r="104" fill="none" stroke="#a89a76" stroke-width="10" stroke-dasharray="4 9" opacity="0.7"/>
-  <line x1="256" y1="256" x2="335" y2="190" stroke="#1a1a1c" stroke-width="16" stroke-linecap="round" transform="rotate(0 256 256)"/>
+
+  <!-- dial scale behind the sword: 7 o'clock to 5 o'clock, lit up to where the blade crosses it -->
+  <path d="M 129.3 382.7 A 179 179 0 1 1 382.7 382.7" fill="none" stroke="#34343a" stroke-width="22" stroke-linecap="round"/>
+  <path d="M 129.3 382.7 A 179 179 0 1 1 378.3 125.3" fill="none" stroke="#ffb53d" stroke-width="22" stroke-linecap="round"/>
+
+  <!-- the sword, drawn pointing right, then turned to the diagonal -->
+  <g transform="translate(250 272) rotate(-40) scale(1.12)">
+    <!-- amber glow along the cutting edge -->
+    <path d="M -70 15 Q 80 10 200 -22 Q 225 -30 232 -50" fill="none" stroke="#ffb53d" stroke-width="14" filter="url(#glow)" opacity="0.9"/>
+    <!-- blade -->
+    <path d="M -70 -15 Q 90 -22 232 -50 Q 225 -30 200 -22 Q 80 10 -70 15 Z" fill="url(#steel)" stroke="#1a1a1c" stroke-width="3" stroke-linejoin="round"/>
+    <!-- ridge line and the amber edge -->
+    <path d="M -70 -6 Q 85 -10 214 -40" fill="none" stroke="#7d8088" stroke-width="2.5"/>
+    <path d="M -70 15 Q 80 10 200 -22 Q 225 -30 232 -50" fill="none" stroke="#ffcf7a" stroke-width="3.5"/>
+    <!-- collar -->
+    <rect x="-84" y="-18" width="18" height="36" rx="3" fill="#d9a441" stroke="#1a1a1c" stroke-width="3"/>
+    <!-- handle with wrap, pommel -->
+    <rect x="-212" y="-20" width="108" height="40" rx="12" fill="url(#wrap)" stroke="#0a0a0b" stroke-width="4"/>
+    <rect x="-226" y="-22" width="22" height="44" rx="9" fill="#d9a441" stroke="#1a1a1c" stroke-width="3"/>
+    <!-- guard = knob: dark skirt, knurled cream cap, pointer -->
+    <circle cx="-100" cy="0" r="54" fill="#1f1f22"/>
+    <circle cx="-100" cy="0" r="44" fill="url(#cap)" stroke="#8c8064" stroke-width="3"/>
+    <circle cx="-100" cy="0" r="44" fill="none" stroke="#a89a76" stroke-width="7" stroke-dasharray="3 7" opacity="0.7"/>
+    <line x1="-100" y1="0" x2="-68" y2="0" stroke="#1a1a1c" stroke-width="9" stroke-linecap="round"/>
+  </g>
 </svg>
