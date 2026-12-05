@@ -72,7 +72,7 @@ TypeScript, Vite, Vitest, Electron 45, Web MIDI. Node scripts use `@julusian/mid
 - `src/lib/library.ts`: library patches = the 80 `.tsl` blocks; `knob_readonly*` blocks are kept but never written.
 - `src/ui/store.ts`: `AmpStore`: coalesced writes, dirty tracking, active patch from `setup.common.patch_number`
   (followed when the amp changes channel), saved-version baseline, A/B, library.
-- `src/ui/app.ts` (layout: front panel, effect pages, MENU), `controls.ts` (knob, dial, fader, switches, colour
+- `src/ui/app.ts` (layout: front panel, effect pages, MENU), `controls.ts` (knob, dial, fader, switches, color
   selector), `slots.ts` (PATCHES sidebar, WRITE), `library.ts`, `backup.ts`, `compare.ts`, `dialog.ts`.
 - `electron/main.ts`: grants MIDI only to the app's own page; headless self-test and screenshot helpers.
 
@@ -83,10 +83,10 @@ Verified on the real amp (Katana Artist Gen 3, Windows, 2026-12-02):
   The amp reports no firmware version we know of.
 - Handshake (communication level 1), reading every block including `slot9`, which is named "PREVIEW" (the
   official editor's scratch area; never write it).
-- Front-panel reports: knobs, effect switches and colours, system settings. Some knobs move several parameters
+- Front-panel reports: knobs, effect switches and colors, system settings. Some knobs move several parameters
   (the solo delay knob sets `solo_delay.sw`, its level and the `knob_*` mirrors). A channel change reports only
   `setup.common.patch_number`; the store then reads the new patch.
-- Backup and restore `--dry-run`; WRITE with its export acknowledgement (`slot-write-test.ts` on B: CH4, exact
+- Backup and restore `--dry-run`; WRITE with its export acknowledgment (`slot-write-test.ts` on B: CH4, exact
   copy); the headless Electron connect self-test.
 
 Not yet verified:

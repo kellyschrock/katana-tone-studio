@@ -136,7 +136,7 @@ describe('Katana', () => {
     expect(seen).toEqual([]);
   });
 
-  it('writes the current patch, then exports, waiting for both acknowledgements', async () => {
+  it('writes the current patch, then exports, waiting for both acknowledgments', async () => {
     const fake = new FakeAmp();
     const amp = await Katana.connect(fake);
     await amp.set('patch.common.name', 'SAVED');
@@ -163,6 +163,6 @@ describe('Katana', () => {
     const fake = new FakeAmp();
     const amp = await Katana.connect(fake, { timeout: 50 });
     fake.emit = () => {}; // amp goes silent
-    await expect(amp.writePatch(1)).rejects.toThrow(/acknowledgement/);
+    await expect(amp.writePatch(1)).rejects.toThrow(/acknowledgment/);
   });
 });

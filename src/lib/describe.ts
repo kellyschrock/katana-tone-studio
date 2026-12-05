@@ -7,7 +7,7 @@ const COLOR: Record<string, string> = { green: 'Green', red: 'Red', yellow: 'Yel
 const FIXED: Record<string, string> = {
   common: 'Patch',
   other: 'Chain & cabinet',
-  color: 'Effect colours',
+  color: 'Effect colors',
   amp: 'Amp',
   sw: 'Effect switches',
   solo: 'Solo',

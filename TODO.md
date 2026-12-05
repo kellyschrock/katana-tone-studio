@@ -6,7 +6,7 @@ Planned for this app and the Nextone editor (`../nextone-editor`, which has the 
 format and the AI part shared in design so both apps work the same way.
 
 **Recipe** = a partial patch: only the settings that make the tone (amp type and variation, gain, bass,
-middle, treble, presence, BLOOM, the BOOSTER / MOD / FX / DELAY / REVERB blocks with their colours and main
+middle, treble, presence, BLOOM, the BOOSTER / MOD / FX / DELAY / REVERB blocks with their colors and main
 settings), plus notes for the player (guitar, pickup position, picking). Applying one changes only the current
 sound, as normal unsaved edits: visible in Compare, reversible with A/B, kept only with WRITE. It never touches
 volume, system settings or a stored patch.
@@ -46,7 +46,7 @@ Steps 1 and 2 are done in `../nextone-editor`: `src/lib/recipe.ts` (format, pars
 - **Find knobs that set other settings.** The Nextone's front-panel BOOST knob also picks the boost type and gain;
   writing the knob and a type made them override each other ("did not take"). Recipes write the detailed settings
   (type, gain, level) and leave such knobs out (`settingsToApply`). Check the Katana's panel knobs (and BLOOM, the
-  colour buttons) the same way.
+  color buttons) the same way.
 - **Teach `FakeAmp` each quirk once found** (e.g. it drops unsupported types like the amp), so tests catch it.
 - **A partly applied recipe must stay undoable** and the "did not take" message must say wanted vs got per setting:
   that message is how the user found both problems above.

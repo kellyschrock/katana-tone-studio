@@ -7,9 +7,9 @@
  *               buttons with their GREEN/RED/YELLOW variations · SOLO · chain
  *   page        the selected effect, showing the variation that is selected
  *
- * BOOSTER, MOD, FX, DELAY and REVERB each have three variations (colours);
- * the colour selected on the panel is the one that plays and the one shown.
- * DELAY2 follows the REVERB colour, as on the amp.
+ * BOOSTER, MOD, FX, DELAY and REVERB each have three variations (colors);
+ * the color selected on the panel is the one that plays and the one shown.
+ * DELAY2 follows the REVERB color, as on the amp.
  */
 
 import {
@@ -28,7 +28,7 @@ import { openWriteDialog, slotSidebar } from './slots';
 import type { AmpStore } from './store';
 
 type Page = 'booster' | 'mod' | 'fx' | 'delay' | 'delay2' | 'reverb' | 'solo' | 'contour' | 'pedalfx' | 'eq' | 'eq2' | 'ns' | 'sr' | 'assign' | 'menu';
-type Tint = 'brown' | 'green' | 'grey' | 'teal' | 'slate';
+type Tint = 'brown' | 'green' | 'gray' | 'teal' | 'slate';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -144,7 +144,7 @@ function frontPanel(store: AmpStore, go: (p: Page) => void): HTMLElement {
     return r;
   };
   const panelKnob = (path: string, label: string) => knob(store, path, { label, size: 50, showValue: true });
-  const labelled = (control: HTMLElement, label: string) => {
+  const labeled = (control: HTMLElement, label: string) => {
     const w = el('div', 'panel-switch');
     w.append(control, el('span', 'control-label', label));
     return w;
@@ -152,7 +152,7 @@ function frontPanel(store: AmpStore, go: (p: Page) => void): HTMLElement {
 
   const ampType = stack(
     selectorKnob(store, 'patch.amp.type', { label: 'Amp type', size: 58 }),
-    labelled(ledButton(store, 'patch.amp.preamp_variation', { label: 'Variation', color: 'amber' }), 'Variation'),
+    labeled(ledButton(store, 'patch.amp.preamp_variation', { label: 'Variation', color: 'amber' }), 'Variation'),
   );
   ampType.classList.add('amp-type');
   sections.append(
@@ -165,7 +165,7 @@ function frontPanel(store: AmpStore, go: (p: Page) => void): HTMLElement {
       'POWER AMP',
       knobs(panelKnob('patch.amp.presence', 'Presence'), panelKnob('patch.amp.resonance', 'Resonance')),
       stack(
-        labelled(ledButton(store, 'patch.amp.poweramp_variation', { label: 'Bloom', color: 'amber' }), 'Bloom'),
+        labeled(ledButton(store, 'patch.amp.poweramp_variation', { label: 'Bloom', color: 'amber' }), 'Bloom'),
         select(store, 'patch.other.cabinet_resonance', { label: 'Cab resonance' }),
       ),
     ),
@@ -175,7 +175,7 @@ function frontPanel(store: AmpStore, go: (p: Page) => void): HTMLElement {
     ),
   );
 
-  // Effect buttons: on/off LED, colour, and a link to the page.
+  // Effect buttons: on/off LED, color, and a link to the page.
   const fx = el('div', 'fx-buttons');
   for (const e of EFFECTS) {
     const cell = el('div', 'fx-button');
@@ -236,7 +236,7 @@ function chainStrip(store: AmpStore, go: (p: Page) => void): HTMLElement {
 
 // ------------------------------------------------------------- effect pages
 
-/** Header line for an effect with variations: the colour tabs and the type. */
+/** Header line for an effect with variations: the color tabs and the type. */
 function variationLine(store: AmpStore, colorPath: string, label: string, ...rest: HTMLElement[]): HTMLElement {
   return typeLine(colorSelect(store, colorPath, { label }), ...rest);
 }
@@ -349,15 +349,15 @@ function delayView(store: AmpStore, b: string): HTMLElement {
 }
 
 function delayPage(store: AmpStore, which: 'delay' | 'delay2'): HTMLElement[] {
-  // DELAY2 has no colour button of its own: it follows the REVERB colour.
+  // DELAY2 has no color button of its own: it follows the REVERB color.
   const color = which === 'delay' ? 'patch.color.delay_color' : 'patch.color.reverb_color';
   const name = which === 'delay' ? 'DELAY' : 'DELAY2';
-  const note = which === 'delay2' ? [el('p', 'note', 'DELAY2 follows the REVERB colour.')] : [];
+  const note = which === 'delay2' ? [el('p', 'note', 'DELAY2 follows the REVERB color.')] : [];
   return [
     block(
       store,
       name,
-      'grey',
+      'gray',
       [variationLine(store, color, which === 'delay' ? 'Delay' : 'Reverb (and Delay2)', ...note), switcher(store, color, (v) => delayView(store, `patch.${which}_${colorOf(v)}`))],
       { sw: `patch.sw.${which}_sw`, grow: 1 },
     ),
@@ -391,7 +391,7 @@ function soloPage(store: AmpStore): HTMLElement[] {
       row(d(`${e}.low_gain`, 'Low gain'), d(`${e}.mid_gain`, 'Mid gain'), d(`${e}.high_gain`, 'High gain'), d(`${e}.level`, 'Level')),
       row(d(`${e}.low_cut`, 'Low cut'), d(`${e}.mid_freq`, 'Mid freq'), d(`${e}.mid_q`, 'Mid Q'), d(`${e}.high_cut`, 'High cut')),
     ], { sw: `${e}.sw`, grow: 2 }),
-    block(store, 'SOLO DELAY', 'grey', [
+    block(store, 'SOLO DELAY', 'gray', [
       row(d(`${sd}.time`, 'Time'), d(`${sd}.feedback`, 'Feedback'), d(`${sd}.effect_level`, 'Effect level'), d(`${sd}.direct_level`, 'Direct level')),
       row(d(`${sd}.filter`, 'Filter'), d(`${sd}.high_cut`, 'High cut'), toggle(store, `${sd}.carryover`, { label: 'CARRYOVER', color: 'amber' })),
       row(toggle(store, `${sd}.mod_sw`, { label: 'MOD', color: 'amber' }), d(`${sd}.mod_rate`, 'Mod rate'), d(`${sd}.mod_depth`, 'Mod depth')),
@@ -507,7 +507,7 @@ function assignPage(store: AmpStore): HTMLElement[] {
     narrow(block(store, 'FOOTSWITCH', 'slate', [row(select(store, `${a}_fs.fs1_tip`, { label: 'Tip' }), select(store, `${a}_fs.fs1_ring`, { label: 'Ring' }))])),
     block(store, 'GA-FC', 'slate', [gafc(1)]),
     block(store, 'GA-FC EXPAND', 'slate', [gafc(2)]),
-    block(store, 'KNOB ASSIGN', 'grey', [el('p', 'note', 'Which setting each effect knob controls, per effect type.'), knobGrid], { grow: 3 }),
+    block(store, 'KNOB ASSIGN', 'gray', [el('p', 'note', 'Which setting each effect knob controls, per effect type.'), knobGrid], { grow: 3 }),
   ];
 }
 

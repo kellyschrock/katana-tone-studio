@@ -69,7 +69,7 @@ Either way your user needs to be in the `audio` group for MIDI access.
 
 The editor's **Backup** button saves everything to a file, and every connection takes an automatic snapshot (the
 last three are kept in the browser's storage). **Restore** compares a backup with the amp and puts back only the
-parts you tick. Each step is verified and stops on the first mismatch. Backup files hold your sounds, so keep copies
+parts you check. Each step is verified and stops on the first mismatch. Backup files hold your sounds, so keep copies
 somewhere safe; `backups/` is git-ignored.
 
 ## Library
@@ -107,7 +107,7 @@ up the editor, so you can work on sounds without the amp.
 - WRITE: DT1 `[0, N]` to `7F000104`, acknowledged with a DT1 for that address; the official editor then sends
   `[1]` to `7F010109` and `[0x40, N]` to `7F01010A`, which is acknowledged too. The editor does the same.
 - Each patch has three BOOSTER/REVERB variations and six FX blocks (MOD green/red/yellow, FX green/red/yellow) and
-  six DELAY blocks (DELAY and DELAY2). DELAY2 follows the REVERB colour.
+  six DELAY blocks (DELAY and DELAY2). DELAY2 follows the REVERB color.
 - `knob_readonly` blocks in a patch mirror knob positions; they're kept in `.tsl` files but never written.
 
 This is an independent implementation. It contains no code or assets from BOSS/Roland software.

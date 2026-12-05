@@ -268,7 +268,7 @@ export function dial(store: AmpStore, path: string, opts: { label: string; size?
   return root;
 }
 
-/** Disable (grey out) `node` while `when(value)` is false for `path`. */
+/** Disable (gray out) `node` while `when(value)` is false for `path`. */
 export function enableWhen(store: AmpStore, node: HTMLElement, path: string, when: (v: number) => boolean): HTMLElement {
   bindLifetime(
     node,
@@ -503,14 +503,14 @@ export function choiceButtons(store: AmpStore, choices: Choice[], opts: { label:
 
 /**
  * GREEN / RED / YELLOW selector for an effect's three variations, like the
- * amp's colour buttons. Clicking cycles through the colours; the small
+ * amp's color buttons. Clicking cycles through the colors; the small
  * buttons pick one directly.
  */
 export function colorSelect(store: AmpStore, path: string, opts: { label: string; compact?: boolean }): HTMLElement {
   const names = ['green', 'red', 'yellow'];
   const root = el('div', `control color-select${opts.compact ? ' compact' : ''}`);
   root.setAttribute('role', 'radiogroup');
-  root.setAttribute('aria-label', `${opts.label} colour`);
+  root.setAttribute('aria-label', `${opts.label} color`);
   const buttons = names.map((name, i) => {
     const b = el('button', `color-chip ${name}`, opts.compact ? '' : name.toUpperCase());
     b.type = 'button';

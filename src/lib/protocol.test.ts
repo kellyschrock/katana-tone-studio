@@ -61,7 +61,7 @@ describe('messages', () => {
     expect(() => buildDt1(0, 0, [0x80])).toThrow(RangeError);
   });
 
-  it('parses the identity reply and recognises the Artist', () => {
+  it('parses the identity reply and recognizes the Artist', () => {
     const id = parseIdentityReply([0x7e, 0x10, 0x06, 0x02, 0x41, 0x07, 0x05, 0, 0, 0x09, 0, 0, 0])!;
     expect(id.deviceId).toBe(0x10);
     expect(id.modelCode).toBe(0x09);

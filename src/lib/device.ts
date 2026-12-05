@@ -276,13 +276,13 @@ export class Katana {
   /**
    * Store the current patch as patch number `n` (0 = PANEL, 1-4 = A:CH1-4,
    * 5-8 = B:CH1-4). Follows the official editor: WRITE, wait for the
-   * acknowledgement, then mute and EXPORT (which also unmutes), acknowledged too.
+   * acknowledgment, then mute and EXPORT (which also unmutes), acknowledged too.
    */
   async writePatch(n: number): Promise<void> {
     if (!Number.isInteger(n) || n < 0 || n > 8) throw new RangeError(`patch number ${n} outside 0..8`);
-    await this.acknowledged(CMD_PATCH_WRITE, [0, n], `patch write acknowledgement for patch ${n}`);
+    await this.acknowledged(CMD_PATCH_WRITE, [0, n], `patch write acknowledgment for patch ${n}`);
     await this.write(toLinear(CMD_PREVIEW_MUTE), [1]);
-    await this.acknowledged(CMD_EXPORT, [0x40, n], `export acknowledgement for patch ${n}`);
+    await this.acknowledged(CMD_EXPORT, [0x40, n], `export acknowledgment for patch ${n}`);
   }
 
   /** Select patch number `n` (loads it into the current patch). */
